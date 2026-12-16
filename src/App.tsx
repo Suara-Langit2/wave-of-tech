@@ -9,7 +9,7 @@ function App() {
         <p>A place where tech enthusiasts can learn together</p>
       </header>
       <main>
-        <section>
+        <section className="topics">
           <h2>Discussion Topics</h2>
           <ul>
             <li>Programming Languages &amp; OOP</li>
@@ -24,7 +24,7 @@ function App() {
           <h3>How can I learn Web Development Without Feeling Overwhelmed?</h3>
           <p>I feel so overwhelmed by the sheer amount of information that I have to learn in order to enter the world of web dev</p>
           <h3>Leave a comment</h3>
-          <form>
+          <form className="comment-form">
             <label htmlFor="comment-title">Comment Title (Optional)</label>
             <input type="text" id="comment-title" name="commentTitle" />
             <label htmlFor="comment-body">Your Comment</label>
