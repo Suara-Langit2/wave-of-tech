@@ -1,4 +1,33 @@
 import './App.css'
+import PostCard from './components/PostCard'
+
+type ForumPost = {
+  id: number
+  title: string
+  author: string
+  body: string
+}
+
+const posts: ForumPost[] = [
+  {
+    id: 1,
+    title: "pertama",
+    author: "fadlan",
+    body: "react"
+  },
+  {
+    id: 2,
+    title: "kedua",
+    author: "hanif",
+    body: "js"
+  },
+  {
+    id: 3,
+    title: "ketiga",
+    author: "langit",
+    body: "json"
+  }
+]
 
 function App() {
 
@@ -21,8 +50,15 @@ function App() {
         </section>
         <section id="web-development">
           <h2>Web Development</h2>
-          <h3>How can I learn Web Development Without Feeling Overwhelmed?</h3>
-          <p>I feel so overwhelmed by the sheer amount of information that I have to learn in order to enter the world of web dev</p>
+          <p>{posts.length} discussion</p>
+          {posts.map((post) => (
+            <PostCard 
+            key={post.id}
+            title={post.title}
+            author={post.author}
+            body={post.body} 
+            />
+            ))}
           <h3>Leave a comment</h3>
           <form className="comment-form">
             <label htmlFor="comment-title">Comment Title (Optional)</label>
