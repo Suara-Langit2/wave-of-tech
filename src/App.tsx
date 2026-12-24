@@ -7,27 +7,49 @@ type ForumPost = {
   title: string
   author: string
   body: string
+  topicId: number 
+}
+
+type Topic = {
+  id: number 
+  name: string 
+}
+
+type ForumComment = {
+  id: number
+  postId: number
+  author: string
+  body: string
 }
 
 const initialPosts: ForumPost[] = [
   {
     id: 1,
     title: "pertama",
-    author: "fadlan",
-    body: "Halo"
+    author: "Suara",
+    body: "Halo",
+    topicId: 1 
   },
   {
     id: 2,
     title: "kedua",
     author: "hanif",
-    body: "Semua"
+    body: "Semua",
+    topicId: 2
   },
   {
     id: 3,
     title: "ketiga",
     author: "langit",
-    body: "Nya"
+    body: "Nya",
+    topicId: 3 
   }
+]
+
+const topics: Topic[] = [
+  { id: 1, name: 'Programming Languages & OOP' },
+  { id: 2, name: 'Web Development' },
+  { id: 3, name: 'AI & Machine Learning' }
 ]
 
 function App() {
@@ -36,9 +58,46 @@ function App() {
   const [newBody, setNewBody] = useState('')
   const [postError, setPostError] = useState('')
   const [editingId, setEditingId] = useState<number | null>(null)
+  const [selectedTopicId, setSelectedTopicId] = useState(2)
+  const [selectedPostId, setSelectedPostId] = useState<number | null>(null)
+  const [comments, setComments] = useState<ForumComment[]>([])
+  const [newCommentBody, setNewCommentBody] = useState('')
+  const selectedTopic = topics.find(
+    (topic) => topic.id === selectedTopicId
+  )
+  const visiblePosts = posts.filter(
+    (post) => post.topicId === selectedTopicId
+  )
+  const selectedPost = visiblePosts.find(
+    (post) => post.id === selectedPostId
+  )
+  const visibleComments = comments.filter(
+    (comment) => comment.postId === selectedPostId
+  )
+
   function removeLastPost() {
-    setPosts((currentPosts) => currentPosts.slice(0, -1))
+    const lastVisiblePost = visiblePosts[visiblePosts.length - 1]
+
+    if (!lastVisiblePost) {
+      return
+    }
+
+    setPosts((currentPosts) =>
+      currentPosts.filter((post) => post.id !== lastVisiblePost.id)
+    )
+
+    setComments((currentComments) =>
+      currentComments.filter(
+        (comment) => comment.postId !== lastVisiblePost.id
+      )
+    )
+
+    if (selectedPostId === lastVisiblePost.id) {
+      setSelectedPostId(null)
+      setNewCommentBody('')
+    }
   }
+
   function addPost() {
     const title = newTitle.trim()
     const body = newBody.trim()
@@ -78,8 +137,9 @@ function App() {
         {
           id: nextId,
           title: title,
-          author: 'Fadlan',
-          body: body
+          author: 'Langit',
+          body: body,
+          topicId: selectedTopicId
         }
       ]
     })
@@ -102,6 +162,38 @@ function App() {
     setPostError('')
   }
 
+  function addComment() {
+    const body = newCommentBody.trim()
+
+    if (!selectedPost || body === '') {
+      return
+    }
+
+    setComments((currentComments) => {
+      const nextId =
+        Math.max(0, ...currentComments.map((comment) => comment.id)) + 1
+
+      return [
+        ...currentComments,
+        {
+          id: nextId,
+          postId: selectedPost.id,
+          author: 'Langit',
+          body: body
+        }
+      ]
+    })
+
+    setNewCommentBody('')
+  }
+
+  function openPost(postId: number) {
+    setSelectedPostId(postId)
+    setNewCommentBody('')
+  }
+
+
+
   return (
     <>
       <header>
@@ -113,28 +205,38 @@ function App() {
         <section className="topics">
           <h2>Discussion Topics</h2>
           <ul>
-            <li>Programming Languages &amp; OOP</li>
-            <li>
-              <a href="#web-development">Web Development</a>
+            {topics.map((topic) => (
+            <li key={topic.id}>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedTopicId(topic.id)
+                  setSelectedPostId(null)
+                  setNewCommentBody('')
+                }}
+                disabled={editingId !== null}
+              >
+                {topic.name}
+              </button>
             </li>
-            <li>AI &amp; Machine Learning</li>
+            ))}
           </ul>
         </section>
 
         <section id="web-development">
-          <h2>Web Development</h2>
-          <p>{posts.length} discussion</p>
+          <h2>{selectedTopic?.name ?? 'Select a topic'}</h2>
+          <p>{visiblePosts.length} discussions</p>
           <button
             type="button"
             onClick={removeLastPost}
-            disabled={editingId !== null || posts.length === 0}
+            disabled={editingId !== null || visiblePosts.length === 0}
           >
             Remove last post
           </button>
           <button
             type="button"
-            disabled={posts.length === 0}
-            onClick={() => startEditing(posts[0])}
+            disabled={visiblePosts.length === 0}
+            onClick={() => startEditing(visiblePosts[0])}
           >
             Edit first post
           </button>
@@ -176,22 +278,65 @@ function App() {
               </button>
             )}
           </form>
-          {posts.map((post) => (
-            <PostCard 
-            key={post.id}
-            title={post.title}
-            author={post.author}
-            body={post.body} 
-            />
-            ))}
-          <h3>Leave a comment</h3>
-          <form className="comment-form">
-            <label htmlFor="comment-title">Comment Title (Optional)</label>
-            <input type="text" id="comment-title" name="commentTitle" />
-            <label htmlFor="comment-body">Your Comment</label>
-            <textarea id="comment-body" name="comment" rows={4} />
-            <button type="button">Post Comment</button>
-          </form>
+
+          {visiblePosts.length === 0 && (
+            <p>No posts in this topic yet. Start a discussion!</p>
+          )}
+          
+          {selectedPost === undefined && (
+            <>
+              {visiblePosts.map((post) => (
+                <PostCard 
+                key={post.id}
+                title={post.title}
+                author={post.author}
+                body={post.body} 
+                onOpen={() => openPost(post.id)}
+                />
+              ))}
+            </>
+          )}
+          
+          {selectedPost && (
+            <section>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedPostId(null)
+                  setNewCommentBody('')
+                }}
+              >
+                Back to posts
+              </button>
+
+              <h3>{selectedPost.title}</h3>
+              <p>By {selectedPost.author}</p>
+              <p>{selectedPost.body}</p>
+              <h4>Comments ({visibleComments.length})</h4>
+              {visibleComments.map((comment) => (
+                <article key={comment.id}>
+                  <p>By {comment.author}</p>
+                  <p>{comment.body}</p>
+                </article>
+              ))}
+              <h3>Leave a comment</h3>
+              <form
+                className="comment-form"
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  addComment()
+                }}
+              >
+                <label htmlFor="comment-title">Comment Title (Optional)</label>
+                <input type="text" id="comment-title" name="commentTitle" />
+                <label htmlFor="comment-body">Your Comment</label>
+                <textarea 
+                id="comment-body" name="comment" rows={4} 
+                value={newCommentBody} onChange={(event) => setNewCommentBody(event.target.value)} />
+                <button type="submit">Post Comment</button>
+              </form>
+            </section>
+          )}
         </section>
       </main>
     </>
