@@ -25,3 +25,8 @@ dist-ssr
 
 # Local SQLite practice database
 /practice/forum-learning.db*
+# Application database and local configuration
+/server/data/
+.env
+.env.*
+!.env.example

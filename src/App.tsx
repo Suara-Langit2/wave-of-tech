@@ -2,11 +2,11 @@ import './App.css'
 import PostCard from './components/PostCard'
 import PostForm from './components/PostForm'
 import CommentForm from './components/CommentForm'
-import { topics } from './data/sampleData'
 import { useForum } from './hooks/useForum'
 
 function App() {
   const {
+    topics, loading, loadError, retryLoad,
     newTitle, setNewTitle, newBody, setNewBody, postError, editingId,
     newCommentBody, setNewCommentBody, selectedTopic, visiblePosts,
     selectedPost, visibleComments, removeLastPost, addPost, startEditing,
@@ -21,6 +21,10 @@ function App() {
       </header>
 
       <main>
+        {loading && <p role="status">Loading discussions…</p>}
+        {loadError && <div role="alert"><p>{loadError}</p><button type="button" onClick={retryLoad}>Retry</button></div>}
+        {!loading && !loadError && <>
+        <p>Saved discussions load from the database. The practice edit and comment controls below change this page only; refreshing discards those edits.</p>
         <section className="topics">
           <h2>Discussion Topics</h2>
           <ul>
@@ -102,6 +106,7 @@ function App() {
             </section>
           )}
         </section>
+        </>}
       </main>
     </>
   )

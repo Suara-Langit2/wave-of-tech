@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"github.com/Suara-Langit2/wave-of-tech/server/internal/store"
 	"log"
 	"net/http"
 	"os"
@@ -14,12 +15,22 @@ import (
 )
 
 func main() {
+	path := os.Getenv("DATABASE_PATH")
+	if path == "" {
+		path = "data/forum.db"
+	}
+	db, err := store.Open(path)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer db.DB.Close()
+
 	addr := os.Getenv("HTTP_ADDR")
 	if addr == "" {
 		addr = "127.0.0.1:8080"
 	}
 	server := &http.Server{
-		Addr: addr, Handler: httpapi.NewHandler(),
+		Addr: addr, Handler: httpapi.NewHandler(db),
 		ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second,
 		WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second,
 	}

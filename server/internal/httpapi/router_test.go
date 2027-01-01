@@ -9,7 +9,7 @@ import (
 
 func TestHealth(t *testing.T) {
 	rr := httptest.NewRecorder()
-	NewHandler().ServeHTTP(rr, httptest.NewRequest(http.MethodGet, "/api/health", nil))
+	NewHandler(nil).ServeHTTP(rr, httptest.NewRequest(http.MethodGet, "/api/health", nil))
 	if rr.Code != http.StatusOK {
 		t.Fatalf("status = %d", rr.Code)
 	}
@@ -38,7 +38,7 @@ func TestRouteBoundaries(t *testing.T) {
 	} {
 		t.Run(tc.method+tc.path, func(t *testing.T) {
 			rr := httptest.NewRecorder()
-			NewHandler().ServeHTTP(rr, httptest.NewRequest(tc.method, tc.path, nil))
+			NewHandler(nil).ServeHTTP(rr, httptest.NewRequest(tc.method, tc.path, nil))
 			if rr.Code != tc.want {
 				t.Fatalf("got %d, want %d", rr.Code, tc.want)
 			}

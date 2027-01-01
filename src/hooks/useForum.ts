@@ -1,9 +1,19 @@
-import { useState } from 'react'
-import type { ForumPost, ForumComment } from '../types/forum'
-import { initialPosts, topics } from '../data/sampleData'
+import { useEffect, useState } from 'react'
+import type { ForumPost, ForumComment, Topic } from '../types/forum'
+import { loadForum } from '../api/forum'
 
 export function useForum() {
-  const [posts, setPosts] = useState<ForumPost[]>(initialPosts)
+  const [topics, setTopics] = useState<Topic[]>([])
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+  const [attempt, setAttempt] = useState(0)
+  const retryLoad = () => {
+    setLoading(true)
+    setLoadError('')
+    setAttempt((value) => value + 1)
+  }
+
+  const [posts, setPosts] = useState<ForumPost[]>([])
   const [newTitle, setNewTitle] = useState('')
   const [newBody, setNewBody] = useState('')
   const [postError, setPostError] = useState('')
@@ -12,6 +22,23 @@ export function useForum() {
   const [selectedPostId, setSelectedPostId] = useState<number | null>(null)
   const [comments, setComments] = useState<ForumComment[]>([])
   const [newCommentBody, setNewCommentBody] = useState('')
+  useEffect(() => {
+    const controller = new AbortController()
+    loadForum(controller.signal).then((data) => {
+      if (controller.signal.aborted) return
+      setTopics(data.topics)
+      setPosts(data.posts)
+      setComments(data.comments)
+      setSelectedTopicId(data.topics.some((topic) => topic.id === 2) ? 2 : (data.topics[0]?.id ?? 0))
+      setSelectedPostId(null)
+    }).catch(() => {
+      if (!controller.signal.aborted) setLoadError('Cannot load discussions. Check that the Go server is running, then retry.')
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false)
+    })
+    return () => controller.abort()
+  }, [attempt])
+
   const selectedTopic = topics.find(
     (topic) => topic.id === selectedTopicId
   )
@@ -156,6 +183,7 @@ export function useForum() {
   }
 
   return {
+    topics, loading, loadError, retryLoad,
     newTitle, setNewTitle, newBody, setNewBody, postError, editingId,
     newCommentBody, setNewCommentBody, selectedTopic, visiblePosts,
     selectedPost, visibleComments, removeLastPost, addPost, startEditing,
