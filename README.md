@@ -1,32 +1,40 @@
-# React + TypeScript + Vite
+# Wave of Tech
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A discussion forum for technology enthusiasts, developed for the CVWO AY26/27 assignment.
 
-Currently, two official plugins are available:
+## Project status
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The current frontend prototype supports:
+- Browsing posts by topic
+- Opening individual discussions
+- Creating, editing and removing posts locally
+- Adding comments to individual posts
 
-## React Compiler
+Forum data currently lives in React state and resets on refresh.
+Go backend integration, database persistence and authentication are planned.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Technology
 
-## Expanding the Oxlint configuration
+- Frontend: React, TypeScript and Vite
+- Planned backend: Go
+- Planned database: SQLite
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+## Run the frontend
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
+From the project folder:
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+    npm install
+    npm run dev
+
+Open the local URL printed in the terminal.
+
+## Learning progress
+
+Database design notes are in `database-design.md`.
+SQL practice files are in `practice/`.
+
+## AI assistance
+
+ChatGPT has been used for explanations, planning, code examples,
+debugging guidance, code review and documentation drafting.
+This declaration will be updated as the project develops.
