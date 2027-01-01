@@ -1,4 +1,5 @@
 import './App.css'
+import AuthPanel from './components/AuthPanel'
 import PostCard from './components/PostCard'
 import PostForm from './components/PostForm'
 import CommentForm from './components/CommentForm'
@@ -21,6 +22,7 @@ function App() {
       </header>
 
       <main>
+        <AuthPanel />
         {loading && <p role="status">Loading discussions…</p>}
         {loadError && <div role="alert"><p>{loadError}</p><button type="button" onClick={retryLoad}>Retry</button></div>}
         {!loading && !loadError && <>

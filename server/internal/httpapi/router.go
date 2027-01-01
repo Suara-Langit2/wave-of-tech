@@ -19,6 +19,7 @@ func NewHandler(db *store.Store) http.Handler {
 		}{Status: "ok"})
 	})
 	if db != nil {
+		registerAuth(mux, db)
 		mux.HandleFunc("GET /api/topics", func(w http.ResponseWriter, r *http.Request) {
 			result, err := db.Topics(r.Context())
 			respond(w, result, err)
@@ -40,7 +41,7 @@ func NewHandler(db *store.Store) http.Handler {
 			respond(w, result, err)
 		})
 	}
-	return mux
+	return protectWrites(mux)
 }
 
 func filterID(w http.ResponseWriter, r *http.Request, key string) (int, bool) {

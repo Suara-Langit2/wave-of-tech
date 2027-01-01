@@ -12,13 +12,14 @@ The current frontend prototype supports:
 
 Topics, posts and comments now load from a persistent SQLite database through Go.
 The existing practice write controls still change React state only and reset on refresh.
-Authentication and persistent write endpoints are not implemented yet.
+Registration, login and logout now use persistent accounts and sessions.
+Persistent forum write endpoints and ownership enforcement are the next milestone.
 
 ## Technology
 
 - Frontend: React, TypeScript and Vite
-- Planned backend: Go
-- Planned database: SQLite
+- Backend: Go
+- Database: SQLite
 
 ## Run the frontend
 
@@ -41,7 +42,7 @@ debugging guidance, code review and documentation drafting.
 This declaration will be updated as the project develops.
 ## Milestone 1 development setup
 
-Prerequisites: Node and npm compatible with the installed Vite version, and Go 1.22 or later.
+Prerequisites: Node and npm compatible with the installed Vite version, and Go 1.26 or later.
 The backend provides health and database read endpoints. Practice writes remain local React state.
 
 Terminal 1, from the repository root:
@@ -89,8 +90,10 @@ go vet ./...
 - `src/App.tsx`: assembles the screen and passes state and callbacks.
 - `server/cmd/server/main.go`: starts and stops the HTTP server.
 - `server/internal/httpapi/router.go`: routes and health response.
+- `server/internal/httpapi/auth.go`: account validation, password hashing and sessions.
+- `src/components/AuthPanel.tsx`: registration, login and logout UI.
 
-Milestones 1 and 2 implementation and documentation were generated with ChatGPT assistance,
+Milestones 1–3 implementation and documentation were generated with ChatGPT assistance,
 including frontend extraction, backend scaffolding and endpoint tests. They should be
 reviewed alongside the learning notes before being presented as understood work.
 
@@ -120,3 +123,7 @@ will replace this when the resource screens are completed.
 
 See `docs/milestone-2.md` for persistence checks. This milestone does not expose unauthenticated
 write endpoints. The React form controls are explicitly labelled local practice controls.
+
+## Milestone 3: accounts
+
+Registration, login and logout now persist accounts and sessions in SQLite. See [Milestone 3](docs/milestone-3.md) for setup, API behavior and browser checks. Forum writes remain local practice changes until the next milestone.

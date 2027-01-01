@@ -231,3 +231,12 @@
   border: 1px solid var(--border);
   border-radius: 8px;
 }
+.auth-panel {
+  max-width: 520px;
+  margin: 24px auto;
+  padding: 20px;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.auth-panel input { width: 100%; min-width: 0; }
